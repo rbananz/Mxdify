@@ -1,0 +1,53 @@
+﻿BEFORE YOU INSTALL: what Mxdify does to your computer
+
+Mxdify adds themes, animated scenes, visualizers and extensions to the official Spotify desktop app.
+It is free and open source: https://github.com/rbananz/Mxdify
+
+WHAT IT CHANGES
+  • It adds one script to Spotify's interface file (Apps\xpui.spa), after saving an untouched
+    copy next to it (xpui.spa.prism-backup). Uninstalling puts the original back byte for byte.
+  • It starts a small helper when you sign in. It shows Discord status, lets visualizers hear
+    your music, keeps Mxdify up to date and puts it back after Spotify updates. Only programs on
+    this computer can connect to it.
+  • While a visualizer is open, the helper listens to all sound your speakers play and turns it
+    into levels. It doesn't record, save or upload any sound.
+  • It needs no administrator rights on Windows.
+  • It doesn't change your Spotify account, playlists or downloads, block ads or unlock Premium.
+
+WHAT GOES ONLINE (and nothing else does)
+  Mxdify never sends your settings, listening stats, account or files anywhere. These are the
+  only times it connects to the internet:
+  • Updates: it checks GitHub (github.com/rbananz/Mxdify) for a new version when you sign in and
+    every few hours after. GitHub sees that a computer asked, as for any download.
+  • Community: only when you open the Community tab or install something, it asks GitHub and
+    jsDelivr (a download mirror for GitHub) for the list of add-ons and the files you choose.
+  • Fonts: if you pick a web font in Layout or for your profile name, it loads that font from
+    Google Fonts.
+  • Lyrics (off until you turn on 3D Lyrics and agree): the playing song's title, artist and
+    length go to lrclib.net to find its lyrics.
+  • Other people's profile styles (off unless you turn it on): when you open someone's profile,
+    Mxdify asks GitHub whether they shared a look, which sends GitHub their Spotify profile ID.
+  • Discord status (off until you set it up): the song you're playing is shown on your Discord
+    profile, through the Discord app on this computer.
+
+CODE FROM OTHER PEOPLE
+  • Community extensions and visualizers run code inside Spotify with the same access you have.
+    Mxdify asks first, pins each one to the exact version you saw, and refuses a changed copy.
+  • Settings you paste in (More › Backup) can't switch on extensions or visualizers. Anything in
+    them that runs code stays off until you allow it yourself. Still, only paste settings from
+    people you trust.
+
+UPDATES AND TRUST
+  Mxdify updates itself, and every update is checked against a signature first. Anything that
+  doesn't match is refused. This means you trust whoever holds Mxdify's signing key with future
+  versions too. Turn off updates inside Spotify under More › Backup, and updates of the
+  program itself with the command "mxdify updates off".
+
+REMOVING IT
+  Windows: Settings › Apps › Mxdify for Spotify › Uninstall.
+  Mac and Linux: run "mxdify restore", or the install line with "sh -s -- uninstall" at the end.
+
+Mxdify is an independent project. It is not made by, affiliated with, or endorsed by Spotify.
+Changing the Spotify app may go against Spotify's terms of use, so use it at your own discretion.
+
+MIT License: free to use, change and share.

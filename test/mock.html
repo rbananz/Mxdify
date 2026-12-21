@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock Spotify (test harness)</title>
+<style>
+/* Mimics Spotify's encore token system */
+.encore-dark-theme, .encore-dark-theme .encore-base-set {
+  --background-base: #121212; --background-highlight: #1f1f1f; --background-press: #000; --background-elevated-base: #1f1f1f;
+  --background-tinted-base: hsla(0,0%,100%,.07); --text-base: #fff; --text-subdued: #b3b3b3; --text-bright-accent: #1ed760;
+  --essential-base: #fff; --essential-subdued: #7c7c7c; --essential-bright-accent: #1ed760; --decorative-subdued: #292929;
+}
+.encore-dark-theme .encore-bright-accent-set { --background-base: #1ed760; --background-highlight: #3be477; --text-base: #000; --essential-base: #000; }
+.encore-dark-theme .encore-inverted-light-set { --background-base: #fff; --text-base: #000; --essential-base: #000; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--text-base); font: 14px/1.4 "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+#main { height: 100%; }
+.Root__top-container { height: 100%; display: grid; grid-template-columns: 300px 1fr 300px; grid-template-rows: 56px minmax(0,1fr) auto; height: 100vh; gap: var(--panel-gap, 8px); padding: 0 8px; background: #000;
+  grid-template-areas: "top top top" "nav main right" "np np np"; }
+.Root__globalNav { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+.Root__nav-bar { grid-area: nav; background: var(--background-base); border-radius: 8px; padding: 12px; overflow: hidden; }
+.Root__main-view { grid-area: main; background: var(--background-base); border-radius: 8px; overflow: hidden; position: relative; }
+.Root__right-sidebar { grid-area: right; background: var(--background-base); border-radius: 8px; padding: 16px; }
+.Root__now-playing-bar { grid-area: np; height: 80px; display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; padding: 0 8px; }
+.search { flex: 0 1 420px; margin: 0 auto; height: 44px; border-radius: 99px; background: var(--background-elevated-base); display: flex; align-items: center; padding: 0 18px; color: var(--text-subdued); }
+.pill { border: 0; border-radius: 99px; padding: 8px 16px; font-weight: 700; background: var(--background-base); color: var(--text-base); }
+.iconbtn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--background-elevated-base); color: var(--text-subdued); }
+.lib-item { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 6px; }
+.lib-item:hover { background: var(--background-highlight); }
+.lib-item img { width: 48px; height: 48px; border-radius: 4px; }
+.lib-item .t { font-weight: 600; } .sub { color: var(--text-subdued); font-size: 13px; }
+.main-entityHeader-backgroundColor { position: absolute; inset: 0 0 auto 0; height: 340px; background-color: rgb(120, 60, 40); background-image: linear-gradient(transparent 0, var(--background-base) 100%); }
+.content { position: relative; padding: 24px; height: 100%; overflow: auto; }
+.hero { display: flex; gap: 24px; align-items: flex-end; margin-bottom: 24px; }
+.hero img { width: 200px; height: 200px; box-shadow: 0 8px 40px rgba(0,0,0,.5); }
+.hero h1 { font-size: 64px; margin: 4px 0; letter-spacing: -.04em; font-weight: 900; }
+.actions { display: flex; gap: 16px; align-items: center; margin: 8px 0 24px; }
+.play { width: 56px; height: 56px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--background-base); color: var(--text-base); }
+.follow { border-radius: 99px; padding: 8px 18px; border: 0; font-weight: 700; background: var(--background-base); color: var(--text-base); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+[data-encore-id="card"] { padding: 12px; border-radius: 8px; background: var(--background-tinted-base); }
+[data-encore-id="card"] img { width: 100%; aspect-ratio: 1; border-radius: 4px; display: block; margin-bottom: 8px; }
+.track { display: grid; grid-template-columns: 24px 1fr 60px; gap: 12px; padding: 8px 12px; border-radius: 6px; color: var(--text-subdued); }
+.track:nth-child(2) { background: var(--background-highlight); }
+.track b { color: var(--text-base); font-weight: 500; }
+.np-left { display: flex; align-items: center; gap: 12px; }
+.np-left img { width: 56px; height: 56px; border-radius: 4px; }
+.np-center { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ctrls { display: flex; gap: 16px; align-items: center; }
+.ctrls button { border: 0; background: none; color: var(--text-subdued); font-size: 18px; }
+.ctrls [data-testid="control-button-playpause"] { width: 32px; height: 32px; border-radius: 50%; background: var(--text-base); color: var(--background-base); }
+[data-testid="progress-bar"] { --fg-color: #fff; display: flex; gap: 8px; align-items: center; width: 100%; font-size: 12px; color: var(--text-subdued); }
+.bar { flex: 1; height: 4px; border-radius: 4px; background: #4d4d4d; }
+.x-progressBar-fillColor { height: 100%; width: 38%; border-radius: 4px; background: var(--fg-color); }
+.np-right { display: flex; gap: 12px; justify-content: flex-end; color: var(--text-subdued); }
+.np-right button { border: 0; background: none; color: inherit; }
+</style>
+</head>
+<body class="encore-dark-theme">
+<div id="main">
+<div class="Root" style="background:#000">
+<div class="Root__top-container">
+  <div class="Root__globalNav">
+    <button class="iconbtn" data-testid="top-bar-back-button">‹</button>
+    <button class="iconbtn" data-testid="top-bar-forward-button">›</button>
+    <div class="search encore-base-set">What do you want to play?</div>
+    <button class="pill encore-inverted-light-set" aria-label="Upgrade to Premium">Explore Premium</button>
+    <a class="pill" href="/download" style="text-decoration:none">Install App</a>
+    <button class="iconbtn" aria-label="What's New">🔔</button>
+    <button class="iconbtn" aria-label="Friend Activity">👥</button>
+    <button class="iconbtn" data-testid="user-widget-link" aria-label="Profile" style="background:#c9a">B</button>
+  </div>
+  <nav class="Root__nav-bar encore-base-set">
+    <div style="font-weight:700;margin:4px 8px 14px;display:flex;justify-content:space-between">Your Library <button class="iconbtn" aria-label="Create playlist or folder">+</button></div>
+    <div class="lib-item"><img src="img/ab67616d00004851sunset.jpg"><div><div class="t">Liked Songs</div><div class="sub">Playlist · 412 songs</div></div></div>
+    <div class="lib-item"><img src="img/ab67616d00004851ocean.jpg"><div><div class="t">Deep Focus</div><div class="sub">Playlist · Spotify</div></div></div>
+    <div class="lib-item"><img src="img/ab67616d00004851lime.jpg"><div><div class="t">Neon Bloom</div><div class="sub">Album · Lumen</div></div></div>
+    <div class="lib-item"><img src="img/ab67616d00004851rose.jpg"><div><div class="t">Late Night Drive</div><div class="sub">Playlist · You</div></div></div>
+    <div class="lib-item"><img src="img/ab67616d00004851gold.jpg"><div><div class="t">Golden Hour</div><div class="sub">Album · Amber Fields</div></div></div>
+    <div class="lib-item"><img src="img/ab67616d00004851mono.jpg"><div><div class="t">Monochrome</div><div class="sub">Artist</div></div></div>
+  </nav>
+  <div class="Root__main-view encore-base-set">
+    <div class="main-view-container" style="position:absolute;inset:0;background:var(--background-base)"><div class="scroll-node" style="position:absolute;inset:0;background-color:var(--background-base)"><div class="home-header" style="position:absolute;left:0;right:0;top:0;height:340px;background-color: rgb(83, 83, 83);background-image:linear-gradient(transparent 0, var(--background-base) 100%)"></div>
+    <div class="content">
+      <div class="hero"><img data-testid="cover-art-image" src="img/ab67616d00001e02sunset.jpg"><div><div class="sub">Album</div><h1>Afterglow</h1><div class="sub"><b style="color:var(--text-base)">Solenne</b> · 2026 · 11 songs, 41 min</div></div></div>
+      <div class="actions">
+        <button class="play encore-bright-accent-set" data-testid="play-button">▶</button>
+        <button class="follow encore-inverted-light-set">Follow</button>
+      </div>
+      <div class="track"><span>1</span><span><b>Afterglow</b><br>Solenne</span><span>3:41</span></div>
+      <div class="track" data-testid="tracklist-row"><span>2</span><span><b style="color:var(--text-bright-accent)">Glass Garden</b><br>Solenne</span><span>4:02</span></div>
+      <div class="track"><span>3</span><span><b>Paper Moons</b><br>Solenne, Kiro</span><span>2:58</span></div>
+      <h2 style="margin-top:28px">More like this</h2>
+      <div class="grid">
+        <div data-encore-id="card"><img src="img/ab67616d00001e02ocean.jpg"><b>Tidal</b><div class="sub">Wavelength</div></div>
+        <div data-encore-id="card"><img src="img/ab67616d00001e02lime.jpg"><b>Neon Bloom</b><div class="sub">Lumen</div></div>
+        <div data-encore-id="card"><img src="img/ab67616d00001e02rose.jpg"><b>Velvet</b><div class="sub">Mara June</div></div>
+        <div data-encore-id="card"><img src="img/ab67616d00001e02gold.jpg"><b>Golden Hour</b><div class="sub">Amber Fields</div></div>
+      </div>
+    </div></div></div>
+  </div>
+  <aside class="Root__right-sidebar encore-base-set">
+    <b>Now playing</b>
+    <img src="img/ab67616d00001e02sunset.jpg" style="width:100%;border-radius:8px;margin:14px 0">
+    <div style="font-size:22px;font-weight:800">Glass Garden</div><div class="sub">Solenne</div>
+  </aside>
+  <footer class="Root__now-playing-bar" data-testid="now-playing-bar">
+    <div class="np-left" data-testid="now-playing-widget"><img data-testid="cover-art-image" id="npimg" src="img/ab67616d00004851sunset.jpg">
+      <div><div data-testid="context-item-info-title" id="nptitle">Glass Garden</div><div class="sub" data-testid="context-item-info-subtitles" id="npartist">Solenne</div></div></div>
+    <div class="np-center">
+      <div class="ctrls"><button data-testid="control-button-skip-back">⏮</button><button data-testid="control-button-playpause" aria-label="Pause" id="pp">❚❚</button><button data-testid="control-button-skip-forward" id="next">⏭</button></div>
+      <div data-testid="progress-bar"><span data-testid="playback-position">1:32</span><div class="bar"><div class="x-progressBar-fillColor"></div></div><span data-testid="playback-duration">4:02</span></div>
+    </div>
+    <div class="np-right"><button data-testid="lyrics-button">🎤</button><button data-testid="control-button-queue">☰</button><span data-testid="volume-bar">🔊 ▬▬▬</span></div>
+  </footer>
+</div></div></div>
+<script>
+  const tracks = [['sunset','Glass Garden','Solenne'],['ocean','Tidal','Wavelength'],['lime','Neon Bloom','Lumen'],['rose','Velvet','Mara June']];
+  let i = 0;
+  document.getElementById('next').onclick = () => { i = (i + 1) % tracks.length; const [c,t,a] = tracks[i];
+    document.getElementById('npimg').src = 'img/ab67616d00004851' + c + '.jpg'; document.getElementById('nptitle').textContent = t; document.getElementById('npartist').textContent = a; };
+  document.getElementById('pp').onclick = (e) => { const b = e.currentTarget; const p = b.getAttribute('aria-label') === 'Pause'; b.setAttribute('aria-label', p ? 'Play' : 'Pause'); b.textContent = p ? '▶' : '❚❚'; };
+  window.__spaceHits = 0;
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space') window.__spaceHits++; });
+</script>
+<script>if (!/nomx/.test(location.search)) document.write('<script src="../runtime/mxdify.js"><\/script>');</script>
+</body>
+</html>

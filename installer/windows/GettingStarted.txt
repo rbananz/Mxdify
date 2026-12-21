@@ -1,0 +1,21 @@
+﻿PRISM FOR SPOTIFY — GETTING STARTED
+
+1. Open Spotify.
+2. Click the Customize button at the top right of Spotify (or press Ctrl + Alt + P).
+3. Pick a theme. The Animated themes come with stars, snow, sakura petals and more.
+
+Shortcuts
+  Ctrl+Alt+P  open Mxdify        Ctrl+Alt+Z  Zen mode (full-screen now playing)
+  Ctrl+Alt+T  next favorite     Ctrl+Alt+H  click anything to hide it
+  Ctrl+Alt+→ / ←  next / previous track (Quick keys extension)
+
+Spotify updated and Mxdify disappeared?
+  Start menu > Mxdify for Spotify > "Repair Mxdify". (If you kept "Keep Mxdify after Spotify
+  updates" checked, this happens by itself the next time you sign in.)
+
+Use Mxdify in the browser too (open.spotify.com)
+  1. Open chrome://extensions (or edge://extensions) and turn on Developer mode.
+  2. Click "Load unpacked" and choose the "extension" folder inside the Mxdify install folder
+     (Start menu > Mxdify for Spotify > "Web player extension folder").
+
+Remove Mxdify: Settings > Apps > Mxdify for Spotify > Uninstall.
