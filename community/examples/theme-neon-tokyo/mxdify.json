@@ -1,0 +1,32 @@
+{
+  "name": "Neon Tokyo",
+  "type": "theme",
+  "description": "Hot pink and cyan city lights with a starfield.",
+  "author": "your-github-name",
+  "version": "1.0.0",
+  "theme": {
+    "colors": {
+      "frame": "#07040f",
+      "bg": "#0f0a1e",
+      "surface": "#1e1538",
+      "elevated": "#231a42",
+      "text": "#fbefff",
+      "subtext": "#b9a6d9",
+      "accent": "#ff3db8",
+      "onAccent": "#14001f"
+    },
+    "look": {
+      "effect": {
+        "type": "stars",
+        "density": 60,
+        "speed": 45,
+        "opacity": 100,
+        "layer": "auto",
+        "color": "theme"
+      },
+      "layout": {
+        "radius": 14
+      }
+    }
+  }
+}

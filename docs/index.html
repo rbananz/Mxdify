@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mxdify for Spotify</title>
+<meta name="claude:search" content="A minimal website for Mxdify, a free beta that adds animated scenes and 3D music visualizers inside the Spotify desktop app. Visitors copy a one-line install command for Windows, macOS or Linux. Two scroll-driven moments: the Spotify window swings up in 3D and changes scene, and a visualizer grows to full screen. A cinematic black page with very little text, like an Apple launch page.">
+<meta name="description" content="Themes, animated scenes, 3D visualizers and lyrics inside the Spotify desktop app. Install with one command; it keeps itself up to date.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Cdefs%3E%3ClinearGradient id="b" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%231d1830"/%3E%3Cstop offset="1" stop-color="%230b0a12"/%3E%3C/linearGradient%3E%3ClinearGradient id="s" x1="16" y1="0" x2="84" y2="0" gradientUnits="userSpaceOnUse"%3E%3Cstop offset="0" stop-color="%234dffc3"/%3E%3Cstop offset=".5" stop-color="%2338b6ff"/%3E%3Cstop offset="1" stop-color="%23b48cff"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="100" height="100" rx="23.5" fill="url%28%23b%29"/%3E%3Cpath d="M16 66 L16 40 Q16 30 24 36 L50 58 L76 36 Q84 30 84 40 L84 66" fill="none" stroke="url%28%23s%29" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/scenes/northern.webp" fetchpriority="high">
+<style>
+/* A scroll story on black: each stage pins to the screen and scrolling plays it. All colour comes from the scenes;
+   --glow follows the scene on screen. Same in both themes. */
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--sub:#a1a1a8;--line:rgba(255,255,255,.14);--glow:#4dffc3;--hd:Unbounded,"Arial Black",system-ui,sans-serif;--tx:"Instrument Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--tx);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);font-weight:600;letter-spacing:-.04em;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5.8vw,84px)}
+p{margin:0}a{color:inherit}img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+code{font:500 .95em ui-monospace,"Cascadia Mono",Consolas,monospace}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+.st{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw)}
+.sub{color:var(--sub);font-size:clamp(17px,1.6vw,21px);max-width:34em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="lg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1830"/><stop offset="1" stop-color="#0b0a12"/></linearGradient>
+  <linearGradient id="lg-st" x1="16" y1="0" x2="84" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4dffc3"/><stop offset=".5" stop-color="#38b6ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient>
+  <symbol id="logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="23.5" fill="url(#lg-bg)"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="22.8" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/><path d="M16 66 L16 40 Q16 30 24 36 L50 58 L76 36 Q84 30 84 40 L84 66" fill="none" stroke="url(#lg-st)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:30;transition:background .3s}
+.nav.solid{background:rgba(0,0,0,.7);backdrop-filter:blur(18px)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:60px;max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font:600 18px var(--hd);letter-spacing:-.03em;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-size:15px;color:rgba(255,255,255,.75)}
+.nav nav a{text-decoration:none}.nav nav a:hover{color:#fff}
+.nav .get{margin-left:auto;min-height:38px;padding:0 18px;border-radius:99px;background:#fff;color:#000;font:600 15px var(--tx);display:inline-flex;align-items:center;text-decoration:none}
+.bar{position:fixed;inset:0 0 auto;height:2px;z-index:31;background:var(--glow);transform-origin:0 50%;transform:scaleX(0);transition:background 1s}
+@media(max-width:760px){.nav nav{display:none}.nav .get{margin-left:auto}}
+</style>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logo"/></svg>Mxdify</a>
+    
+    <a class="get" href="#install">Get it free</a>
+  </div>
+</header>
+
+<style>
+#top{height:420vh}
+#top canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top .dim{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 48%,rgba(0,0,0,.55),transparent 75%),linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 70%,#000)}
+#top .shade{position:absolute;inset:0;background:#000;opacity:0}
+.intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:90px 0 60px;will-change:transform,opacity}
+.intro>.wrap{width:100%}
+.intro h1{font-size:clamp(40px,8.6vw,132px);letter-spacing:-.055em;line-height:.95}
+.w{display:inline-block;animation:up 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 90ms)}
+@keyframes up{from{opacity:0;transform:translateY(.5em) rotate(4deg)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.intro .sub{margin:22px auto 0;color:rgba(255,255,255,.82);animation:fade 1s .5s both}
+.cmd{margin:38px auto 0;width:min(640px,100%);text-align:left}
+.intro .cmd{animation:fade 1s .7s both}
+.os{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.os button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:transparent;color:rgba(255,255,255,.7);font:500 14px var(--tx);cursor:pointer}
+.os button[aria-selected=true]{background:rgba(255,255,255,.16);color:#fff}
+.box{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 20px;border-radius:99px;background:rgba(0,0,0,.62);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);box-shadow:0 0 60px -10px var(--glow);transition:box-shadow 1.2s}
+.box code{flex:1;display:block;overflow-x:auto;white-space:nowrap;font-size:14.5px;scrollbar-width:none;padding:10px 0}
+.box code::-webkit-scrollbar{display:none}
+.box button{flex:none;min-height:44px;padding:0 22px;border:0;border-radius:99px;background:#fff;color:#000;font:600 15px var(--tx);cursor:pointer}
+.hint{margin-top:12px;font-size:14px;color:rgba(255,255,255,.7);text-align:center}
+.typing::after{content:"";display:inline-block;width:.55em;height:1.1em;margin-left:2px;vertical-align:-.2em;background:#fff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cue{position:absolute;left:50%;bottom:26px;width:26px;height:42px;margin-left:-13px;border:2px solid rgba(255,255,255,.45);border-radius:14px;animation:fade 1s 1.3s both}
+.cue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s 2s ease-in-out infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px;pointer-events:none}
+.cap{position:absolute;left:0;right:0;top:clamp(72px,10vh,110px);text-align:center;opacity:0}
+.cap h2{font-size:clamp(28px,4.2vw,58px)}
+.cap .sub{margin:12px auto 0}
+.app{position:relative;width:min(1100px,90vw,calc((100svh - 330px) * 1.6));aspect-ratio:16/10;margin-top:clamp(90px,16vh,170px);border-radius:clamp(10px,1.3vw,18px);overflow:hidden;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 60px 140px -40px var(--glow);transform:translateY(80vh);transform-origin:50% 100%;will-change:transform;pointer-events:auto;cursor:zoom-in;transition:box-shadow 1s}
+.app img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.app img.on{opacity:1}
+.tag{position:absolute;left:max(20px,4vw);right:max(20px,4vw);bottom:clamp(18px,4vh,40px);display:flex;align-items:end;justify-content:space-between;gap:20px;opacity:0}
+.tag b{display:block;font:600 clamp(22px,2.6vw,36px)/1 var(--hd);letter-spacing:-.04em}
+.tag small{display:block;color:var(--sub);font-size:14px;margin-top:6px}
+.ticks{display:flex;gap:6px}
+.ticks i{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);transition:background .3s}
+.ticks i.on{background:#fff}
+.pause{position:absolute;right:max(20px,4vw);top:76px;background:none;border:0;color:rgba(255,255,255,.55);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+@media(max-width:760px){.ticks{display:none}.app{margin-top:60px}}
+</style>
+<section class="st" id="top">
+  <div class="pin">
+    <canvas id="live" aria-hidden="true"></canvas>
+    <div class="dim"></div><div class="shade" id="shade"></div>
+    <div class="intro" id="intro">
+      <div class="wrap">
+        <h1 id="h1">Make Spotify yours.</h1>
+        <div class="cmd" id="cmd">
+          <div class="os" role="tablist" aria-label="Your computer" id="osTabs"></div>
+          <div class="box"><code id="cmdText" tabindex="0"></code><button type="button" id="copy">Copy</button></div>
+          <p class="hint" id="cmdHow"></p>
+        </div>
+      </div>
+      <a class="cue" href="#viz" aria-label="Scroll down"></a>
+    </div>
+    <div class="stage">
+      <div class="cap" id="cap"><h2>It lives inside Spotify.</h2></div>
+      <div class="app" id="app" role="button" tabindex="0" aria-label="See this screenshot full size"></div>
+    </div>
+    <div class="tag" id="tag"><div><b id="tagName"></b></div><div class="ticks" id="ticks"></div></div>
+    <button type="button" class="pause" id="motion">Pause motion</button>
+  </div>
+</section>
+
+<style>
+#viz{height:380vh}
+#viz .pic{position:absolute;inset:0;clip-path:inset(20% 24% round 28px);will-change:clip-path;cursor:zoom-in}
+#viz .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;transform:scale(1.25);will-change:transform}
+#viz .pic img.on{opacity:1}
+#viz .head{position:absolute;z-index:2;inset:clamp(70px,10vh,110px) 0 auto;text-align:center}
+#viz .head .sub{margin:12px auto 0}
+#viz .tag{opacity:0;z-index:2}
+</style>
+<section class="st" id="viz">
+  <div class="pin">
+    <div class="head" id="vzHead"><div class="wrap"><h2>It moves to your music.</h2></div></div>
+    <div class="pic" id="vzPic" role="button" tabindex="0" aria-label="See this visualizer full size"></div>
+    <div class="tag" id="vzTag"><div><b id="vzName"></b></div><div class="ticks" id="vzTicks"></div></div>
+  </div>
+</section>
+
+
+
+<style>
+#install{height:170vh}
+#install .pin{display:grid;place-items:center;text-align:center;isolation:isolate}
+#install .pin::before{content:"";position:absolute;inset:-10%;z-index:-1;background:radial-gradient(45% 40% at 50% 55%,color-mix(in srgb,var(--glow) 24%,transparent),transparent 70%);animation:breathe 6s ease-in-out infinite;transition:background 1s}
+@keyframes breathe{50%{opacity:.55;transform:scale(1.08)}}
+#install .wrap{width:100%}
+.say{font:600 clamp(40px,8vw,120px)/1 var(--hd);letter-spacing:-.045em;max-width:16em;margin:0 auto;text-wrap:balance}
+.say span{opacity:.14;transition:opacity .25s}
+.say span.lit{opacity:1}
+#install .cmd{opacity:0;transform:translateY(30px)}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:28px;color:var(--sub);font-size:15px;opacity:0}
+</style>
+<section class="st" id="install">
+  <div class="pin">
+    <div class="wrap">
+      <p class="say" id="say">One line. That's it.</p>
+      <div class="cmd" id="cmd2"></div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+footer{padding:36px 0 52px;font-size:13.5px;color:var(--sub);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:center}
+footer nav{display:flex;gap:24px}footer a{text-decoration:none}footer a:hover{color:#fff}
+[data-gh][hidden]{display:none!important}
+dialog.lb{padding:0;border:0;background:transparent;max-width:min(1600px,96vw);width:96vw;color:#fff}
+dialog.lb::backdrop{background:rgba(0,0,0,.92)}
+.lb img{width:100%;height:auto;max-height:84vh;object-fit:contain;border-radius:12px;background:#000}
+.lb .lbar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.lb .lbar p{flex:1;font-size:15px;color:rgba(255,255,255,.85)}
+.lb button{min-width:44px;min-height:44px;padding:0 14px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 15px var(--tx);cursor:pointer}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Not affiliated with Spotify.</p>
+    <nav aria-label="Footer"><a data-gh data-path="" href="#" hidden>GitHub</a></nav>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Full-size picture">
+  <img id="lbImg" alt="">
+  <div class="lbar"><button type="button" id="lbPrev" aria-label="Previous">‹</button><p id="lbCap"></p><button type="button" id="lbNext" aria-label="Next">›</button><button type="button" id="lbClose">Close</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="scenes.js"></script>
+<script>
+{
+const REPO = 'rbananz/Mxdify';
+const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+const OSES = {
+  win: ['Windows', 'iwr -useb ' + RAW + 'install.ps1 | iex', 'Paste into PowerShell.'],
+  mac: ['macOS', 'curl -fsSL ' + RAW + 'install.sh | sh', 'Paste into Terminal.'],
+  linux: ['Linux', 'curl -fsSL ' + RAW + 'install.sh | sh', 'Paste into a terminal.'],
+};
+/* Scene themes: [id, name, scene, group, description, accent, background] */
+const THEMES = [["neondrive","Neon Drive","synthwave","city","Retro sunset and an endless grid","#ff4fd8","#170828"],["rainglass","Rain on Glass","rain","city","Drops sliding down a fogged window","#8ab4ff","#0c1016"],["northern","Northern Lights","aurora","nature","Aurora curtains over a snowy ridge","#4dffc3","#06131a"],["moonlit","Moonlit Sea","ocean","nature","Moonlight glittering on slow waves","#9db8ff","#081020"],["liquid","Liquid","liquid","abstract","Slow flowing color, like ink in water","#b48cff","#0e0a1c"],["livingcover","Living Cover","cover","abstract","Your album art, melted into slow motion","#f2f2f5","#0d0d10"],["andromeda","Andromeda","galaxy","space","A slowly turning spiral galaxy","#8fa8ff","#090a17"],["lavalamp","Lava Lamp","lava","abstract","Glossy blobs rising and merging","#ff5a4e","#170a0d"],["starlight","Starlight","starfield","space","A deep sky with the Milky Way and shooting stars","#a9b8ff","#080b1c"],["nebula","Nebula","nebula","space","Glowing clouds of gas and dust","#c084fc","#0d0620"],["aurora","Aurora Ribbons","ribbons","abstract","Silky ribbons of light drifting overhead","#4dffc3","#06131a"],["meteors","Meteor Shower","meteors","space","Shooting stars over desert dunes","#ffb86b","#0a0816"],["winter","Winter","snowforest","nature","Snow falling over a misty pine forest","#8fd3ff","#0b1420"],["blossom","Cherry Blossom","sakura","nature","Petals drifting from a blossoming branch at sunset","#ff8fb3","#1d0d13"],["autumn","Autumn","autumn","nature","Golden-hour woods with falling leaves","#ff9a3c","#16100b"],["rainynight","Rainy Night","city","city","Rain over a glowing city skyline","#6fb6ff","#0b0f14"],["fireflies","Firefly Forest","fireflies","nature","Fireflies drifting through a misty forest","#d7f36b","#08120b"],["campfire","Campfire","campfire","nature","A crackling fire under the stars","#ff8a3d","#160906"],["deepsea","Deep Sea","deepsea","nature","Sun rays and caustics under the waves","#38e1ff","#03121f"],["hacker","Terminal","matrix","city","Glowing code raining down the screen","#39ff6a","#020a03"],["stardust","Stardust","stardust","space","A golden whirl of glittering dust","#ffd479","#120d1b"]];
+const STORY = ['northern', 'neondrive', 'andromeda', 'blossom'];
+const VIZ = [['sphere', 'Pulse sphere'], ['terrain', 'Neon terrain'], ['tunnel', 'Hyper tunnel'], ['city', 'Spectrum city']];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = (t) => 1 - (1 - t) ** 3;
+const R3 = reduce ? 0 : 1; // no 3D tilting for people who asked for less motion
+
+/* ---------- install command (top of the page and the install stage share one) ---------- */
+$('cmd2').append(...[...$('cmd').children].map((n) => n.cloneNode(true)));
+$('cmd2').querySelectorAll('[id]').forEach((n) => { n.id += '2'; });
+const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+let os = /Mac/i.test(plat) ? 'mac' : /Linux|X11|CrOS/i.test(plat) && !/Android/i.test(ua) ? 'linux' : 'win';
+for (const sfx of ['', '2']) {
+  $('osTabs' + sfx).innerHTML = Object.entries(OSES).map(([k, o]) => `<button type="button" role="tab" data-os="${k}" aria-selected="false">${o[0]}</button>`).join('');
+  $('osTabs' + sfx).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickOs(b.dataset.os); });
+  $('copy' + sfx).addEventListener('click', async () => {
+    const b = $('copy' + sfx), t = $('cmdText' + sfx);
+    try { await navigator.clipboard.writeText(t.textContent); b.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Press Ctrl C'; }
+  });
+}
+function pickOs(k) {
+  os = k;
+  for (const sfx of ['', '2']) {
+    $('cmdText' + sfx).textContent = OSES[k][1];
+    $('cmdHow' + sfx).textContent = REPO ? OSES[k][2] : OSES[k][2] + ' Live with the first release.';
+    $('copy' + sfx).textContent = 'Copy';
+    $('osTabs' + sfx).querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.os === k)));
+  }
+}
+pickOs(os);
+document.querySelectorAll('[data-gh]').forEach((a) => { if (REPO) { a.href = 'https://github.com/' + REPO + a.dataset.path; a.hidden = false; } });
+
+/* ---------- live scene behind the opening (same shaders as the app) ---------- */
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const turn = ([r, g, b]) => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [r, g, b];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = ((h * 60 + 45) % 360 + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [a, b2, e] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [a + m, b2 + m, e + m];
+};
+const colorsOf = (t) => { const a = rgb(t[5]); return [a, turn(a), rgb(t[6])]; };
+function demoArt() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, '#ff4f8b'); g.addColorStop(0.5, '#7c4dff'); g.addColorStop(1, '#14b8d4');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  for (const [cx, cy, r, col] of [[70, 80, 70, '#ffb347'], [190, 170, 90, '#ff2e63'], [150, 60, 40, '#fff1a8'], [60, 200, 55, '#2de2e6']]) {
+    const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, 256, 256);
+  }
+  return c;
+}
+const byId = Object.fromEntries(THEMES.map((t) => [t[0], t]));
+const MX = window.MxScenes;
+let hero = null, cur = STORY[0], paused = reduce;
+if (MX) {
+  const cv = $('live');
+  const R = MX.makeSceneRenderer(cv);
+  if (R) {
+    R.setImage(demoArt());
+    hero = { R, cv, t: 12, last: 0, raf: 0, visible: true };
+    const size = () => { const k = Math.min(devicePixelRatio || 1, 1.5) * 0.5; cv.width = Math.max(64, Math.round(cv.clientWidth * k)); cv.height = Math.max(64, Math.round(cv.clientHeight * k)); };
+    const frame = (now) => {
+      hero.raf = 0;
+      if (now - hero.last >= 32 || paused) {
+        const dt = Math.min(0.1, (now - (hero.last || now)) / 1000); hero.last = now;
+        if (!paused) hero.t += dt;
+        try { R.draw(byId[cur][2], hero.t, colorsOf(byId[cur])); } catch { return; }
+      }
+      if (!paused && hero.visible && !document.hidden) hero.raf = requestAnimationFrame(frame);
+    };
+    hero.kick = () => { if (!hero.raf) hero.raf = requestAnimationFrame(frame); };
+    const heroRo = new ResizeObserver(() => { size(); hero.kick(); }); heroRo.observe(cv);
+    const heroIo = new IntersectionObserver((e) => { hero.visible = e[0].isIntersecting; hero.kick(); }); heroIo.observe(cv);
+    document.addEventListener('visibilitychange', () => hero.kick());
+    size(); hero.kick();
+  }
+}
+const motion = $('motion');
+if (!hero) motion.hidden = true;
+const setMotion = () => { motion.textContent = paused ? 'Play motion' : 'Pause motion'; motion.setAttribute('aria-pressed', String(paused)); };
+setMotion();
+motion.addEventListener('click', () => { paused = !paused; setMotion(); hero && hero.kick(); });
+
+/* ---------- build the stages ---------- */
+$('h1').innerHTML = $('h1').textContent.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
+$('app').innerHTML = STORY.map((id, i) => `<img src="img/scenes/${id}.webp" alt="Spotify with the ${esc(byId[id][1])} scene" width="2880" height="1800"${i ? ' loading="lazy"' : ' class="on"'}>`).join('');
+$('ticks').innerHTML = STORY.map(() => '<i></i>').join('');
+function showScene(i) {
+  cur = STORY[i];
+  const t = byId[cur];
+  $('app').querySelectorAll('img').forEach((im, j) => im.classList.toggle('on', i === j));
+  $('ticks').querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j <= i));
+  $('tagName').textContent = t[1];
+  document.documentElement.style.setProperty('--glow', t[5]);
+  if (hero) hero.kick();
+}
+$('vzPic').innerHTML = VIZ.map(([id, name], i) => `<img src="img/features/viz-${id}.webp" alt="The ${esc(name)} visualizer, full screen" width="2880" height="1800"${i ? ' loading="lazy"' : ' class="on"'}>`).join('');
+$('vzTicks').innerHTML = VIZ.map(() => '<i></i>').join('');
+function showVz(i) {
+  $('vzPic').querySelectorAll('img').forEach((im, j) => im.classList.toggle('on', i === j));
+  $('vzTicks').querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j <= i));
+  $('vzName').textContent = VIZ[i][1];
+}
+const words = $('say').textContent.split(' ');
+$('say').innerHTML = words.map((w) => `<span>${esc(w)}</span>`).join(' ');
+
+/* ---------- the scroll story: each stage gets its progress p (0 to 1) while it's pinned ---------- */
+let sceneAt = 0, vzAt = 0, typed = false;
+const STAGES = {
+  top(p) {
+    const out = ease(seg(p, 0, 0.22)), rise = ease(seg(p, 0.08, 0.42)), cap = seg(p, 0.36, 0.48), tag = seg(p, 0.46, 0.52);
+    const intro = $('intro');
+    intro.style.opacity = 1 - out;
+    intro.style.transform = `translateY(${-out * 12}vh) scale(${1 + out * 0.25})`;
+    intro.style.pointerEvents = out > 0.5 ? 'none' : '';
+    $('app').style.transform = `translateY(${(1 - rise) * 82}vh) rotateX(${(1 - rise) * 42 * R3}deg) scale(${0.72 + 0.28 * rise})`;
+    $('cap').style.opacity = cap; $('cap').style.transform = `translateY(${(1 - cap) * 30}px)`;
+    $('shade').style.opacity = 0.15 + rise * 0.45;
+    $('tag').style.opacity = tag;
+    const i = Math.min(STORY.length - 1, Math.floor(seg(p, 0.5, 0.98) * STORY.length));
+    if (i !== sceneAt) { sceneAt = i; showScene(i); }
+  },
+  viz(p) {
+    const g = ease(seg(p, 0.02, 0.34));
+    $('vzPic').style.clipPath = `inset(${(1 - g) * 22}% ${(1 - g) * 26}% round ${(1 - g) * 28}px)`;
+    $('vzPic').querySelectorAll('img').forEach((im) => { im.style.transform = `scale(${1.25 - g * 0.25})`; });
+    const h = seg(p, 0.04, 0.18);
+    $('vzHead').style.opacity = 1 - h; $('vzHead').style.transform = `translateY(${-h * 60}px)`;
+    $('vzTag').style.opacity = seg(p, 0.3, 0.36);
+    const i = Math.min(VIZ.length - 1, Math.floor(seg(p, 0.34, 0.98) * VIZ.length));
+    if (i !== vzAt) { vzAt = i; showVz(i); }
+  },
+  install(p) {
+    const n = Math.round(seg(p, 0.02, 0.35) * words.length);
+    $('say').querySelectorAll('span').forEach((s, i) => s.classList.toggle('lit', i < n));
+    const c = ease(seg(p, 0.35, 0.55));
+    $('cmd2').style.opacity = c; $('cmd2').style.transform = `translateY(${(1 - c) * 30}px)`;
+    if (c > 0.6 && !typed) { typed = true; typeIn(); }
+  },
+};
+const stageEls = Object.keys(STAGES).map((id) => [$(id), STAGES[id]]);
+function typeIn() {
+  if (reduce) return;
+  const el = $('cmdText2'), full = el.textContent;
+  let i = 0;
+  el.textContent = ''; el.classList.add('typing');
+  const timer = setInterval(() => {
+    if (el.textContent !== full.slice(0, i)) { clearInterval(timer); el.classList.remove('typing'); return; } // another computer was picked
+    i += 2; el.textContent = full.slice(0, i);
+    if (i >= full.length) { clearInterval(timer); setTimeout(() => el.classList.remove('typing'), 1500); }
+  }, 26);
+}
+function update() {
+  const vh = innerHeight;
+  for (const [el, fn] of stageEls) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -vh || r.top > vh * 1.5) continue;
+    fn(clamp(-r.top / Math.max(1, el.offsetHeight - vh)));
+  }
+  const max = document.documentElement.scrollHeight - vh;
+  $('bar').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  $('nav').classList.toggle('solid', scrollY > vh * 0.5);
+}
+let queued = false;
+const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', update);
+showScene(0); showVz(0); update();
+
+/* smooth, eased scrolling (skipped for people who asked for less motion) */
+if (window.Lenis && !reduce) {
+  const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+  lenis.on('scroll', update);
+  const loop = (t) => { lenis.raf(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const target = a.getAttribute('href') === '#top' ? 0 : document.querySelector(a.getAttribute('href'));
+    if (target === null) return;
+    e.preventDefault(); lenis.scrollTo(target, { duration: 1.6 });
+  }));
+}
+
+/* ---------- full-size viewer ---------- */
+const lb = $('lb');
+let list = [], at = 0;
+function openLb(items, i) {
+  list = items; at = i;
+  const [src, cap] = list[at];
+  $('lbImg').src = `img/${src}.webp`; $('lbImg').alt = cap; $('lbCap').textContent = cap;
+  $('lbPrev').hidden = $('lbNext').hidden = list.length < 2;
+  if (!lb.open) lb.showModal();
+}
+const stepLb = (d) => openLb(list, (at + d + list.length) % list.length);
+$('lbPrev').addEventListener('click', () => stepLb(-1)); $('lbNext').addEventListener('click', () => stepLb(1));
+$('lbClose').addEventListener('click', () => lb.close());
+lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') stepLb(1); if (e.key === 'ArrowLeft') stepLb(-1); });
+const openers = [
+  [$('app'), () => openLb(STORY.map((id) => ['scenes/' + id, byId[id][1] + ': ' + byId[id][4]]), sceneAt)],
+  [$('vzPic'), () => openLb(VIZ.map(([id, name]) => ['features/viz-' + id, name]), vzAt)],
+];
+for (const [el, fn] of openers) {
+  el.addEventListener('click', fn);
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+}
+</script>
+</body>
+</html>

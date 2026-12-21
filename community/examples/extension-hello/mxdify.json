@@ -1,0 +1,8 @@
+{
+  "name": "Hello Mxdify",
+  "type": "extension",
+  "description": "Says hello and logs every theme change.",
+  "author": "your-github-name",
+  "version": "1.0.0",
+  "script": "extension.js"
+}

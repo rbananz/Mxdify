@@ -1,0 +1,8 @@
+{
+  "name": "Round covers",
+  "type": "snippet",
+  "description": "Makes every album cover a circle.",
+  "author": "your-github-name",
+  "version": "1.0.0",
+  "css": "snippet.css"
+}
