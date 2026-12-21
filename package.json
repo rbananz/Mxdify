@@ -1,0 +1,8 @@
+{
+  "name": "mxdify",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Themes, animated effects and extensions that live inside Spotify (desktop app + web player).",
+  "license": "MIT",
+  "scripts": { "build": "./build.sh", "test": "python3 test/run.py && python3 test/run2.py" }
+}
