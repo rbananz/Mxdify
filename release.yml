@@ -1,0 +1,73 @@
+# Builds every download and publishes a GitHub release when you push a tag like v0.2.1.
+#   git tag v0.2.1 && git push --tags
+# The one-line installs (install.ps1 / install.sh) always fetch the newest release,
+# and installed copies update themselves from it.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write   # lets the optional Azure signing step sign in without a stored password
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: patcher/go.mod
+      - name: Install zip
+        run: sudo apt-get update && sudo apt-get install -y zip
+      - name: Install Windows resource compiler
+        run: sudo apt-get install -y binutils-mingw-w64-x86-64 llvm
+      # Optional code signing with Azure Artifact Signing. Set these repository secrets to turn it on:
+      #   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID  (an app registration with a federated
+      #     credential for this repo, given the "Artifact Signing Certificate Profile Signer" role)
+      #   AZURE_SIGN_ENDPOINT (e.g. eus.codesigning.azure.net), AZURE_SIGN_ACCOUNT, AZURE_SIGN_PROFILE, SIGN_NAME
+      - name: Sign in to Azure (only when signing is set up)
+        if: ${{ env.HAS_AZURE == 'true' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        env:
+          HAS_AZURE: ${{ secrets.AZURE_CLIENT_ID != '' }}
+      - name: Get a signing token
+        if: ${{ env.HAS_AZURE == 'true' }}
+        run: |
+          T=$(az account get-access-token --resource https://codesigning.azure.net --query accessToken -o tsv)
+          echo "::add-mask::$T"
+          echo "AZURE_SIGN_TOKEN=$T" >> "$GITHUB_ENV"
+          curl -fsSL -o /tmp/jsign.jar https://github.com/ebourg/jsign/releases/download/7.1/jsign-7.1.jar
+          echo "JSIGN=java -jar /tmp/jsign.jar" >> "$GITHUB_ENV"
+        env:
+          HAS_AZURE: ${{ secrets.AZURE_CLIENT_ID != '' }}
+      - name: Build
+        run: |
+          if [ -n "$AZURE_SIGN_TOKEN" ]; then export AZURE_SIGN_ENDPOINT AZURE_SIGN_ACCOUNT AZURE_SIGN_PROFILE SIGN_NAME; else unset AZURE_SIGN_ACCOUNT; fi
+          ./build.sh
+        env:
+          MXDIFY_REPO: ${{ github.repository }}
+          MXDIFY_LIVE_KEY: ${{ secrets.MXDIFY_LIVE_KEY }}
+          AZURE_SIGN_ENDPOINT: ${{ secrets.AZURE_SIGN_ENDPOINT }}
+          AZURE_SIGN_ACCOUNT: ${{ secrets.AZURE_SIGN_ACCOUNT }}
+          AZURE_SIGN_PROFILE: ${{ secrets.AZURE_SIGN_PROFILE }}
+          SIGN_NAME: ${{ secrets.SIGN_NAME }}
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Mxdify-*
+            dist/SHA256SUMS.txt
+            dist/SHA256SUMS.sig
+            dist/install.ps1
+            dist/install.sh
+      # Everyone already on Mxdify gets this version inside Spotify, no re-download.
+      - name: Send live update
+        if: ${{ env.HAS_KEY == 'true' }}
+        run: tools/publish-live.sh
+        env:
+          HAS_KEY: ${{ secrets.MXDIFY_LIVE_KEY != '' }}
