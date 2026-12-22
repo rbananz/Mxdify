@@ -4,7 +4,7 @@
  * MIT License.
  */
 (() => {
-const BUILT_VERSION = '0.3.2'; // beta: Mxdify stays below 1.0 until it's finished
+const BUILT_VERSION = '0.3.4'; // beta: Mxdify stays below 1.0 until it's finished
 function main() {
   'use strict';
   if (window.__PRISM_LOADED__) return;
@@ -25,8 +25,10 @@ function main() {
    * Self-contained so it can show before anything else is ready. Never takes clicks; leaves as soon as
    * Spotify's main area exists (after the animation has played), and after 3.5 s at the latest.
    * ================================================================ */
-  const LOGO_M = 'M16 66 L16 40 Q16 30 24 36 L50 58 L76 36 Q84 30 84 40 L84 66';
-  const LOGO_SVG = (id = 'mxl') => `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1830"/><stop offset="1" stop-color="#0b0a12"/></linearGradient><linearGradient id="${id}-st" x1="16" y1="0" x2="84" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4dffc3"/><stop offset=".5" stop-color="#38b6ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient><filter id="${id}-gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><rect width="100" height="100" rx="23.5" fill="url(#${id}-bg)"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="22.8" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/><path class="glow" d="${LOGO_M}" pathLength="1" fill="none" stroke="url(#${id}-st)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}-gl)" opacity=".55"/><path class="m" d="${LOGO_M}" pathLength="1" fill="none" stroke="url(#${id}-st)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // Mxdify mark: a wrench with a sound wave cut into its handle, mint to violet, with two sparkles. No background; __K__ makes ids unique.
+  const LOGO_MARK_SRC = "<defs><linearGradient id=\"__K__g\" gradientUnits=\"userSpaceOnUse\" x1=\"100\" y1=\"10\" x2=\"100\" y2=\"280\"><stop offset=\"0\" stop-color=\"#5dffd0\"/><stop offset=\".45\" stop-color=\"#4fc8ff\"/><stop offset=\"1\" stop-color=\"#8a5cff\"/></linearGradient><linearGradient id=\"__K__sh\" gradientUnits=\"userSpaceOnUse\" x1=\"40\" y1=\"0\" x2=\"160\" y2=\"0\"><stop offset=\".45\" stop-color=\"#000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#1b0b4a\" stop-opacity=\".32\"/></linearGradient><linearGradient id=\"__K__sp\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7dffd9\"/><stop offset=\"1\" stop-color=\"#3aa8ff\"/></linearGradient><linearGradient id=\"__K__sp2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6fd8ff\"/><stop offset=\"1\" stop-color=\"#8a5cff\"/></linearGradient><mask id=\"__K__m\" maskUnits=\"userSpaceOnUse\" x=\"-50\" y=\"-50\" width=\"300\" height=\"400\"><g fill=\"#fff\"><circle cx=\"100\" cy=\"70\" r=\"52\"/><path d=\"M60 98 C74 118 78 128 78 146 L122 146 C122 128 126 118 140 98 Z\"/><rect x=\"78\" y=\"110\" width=\"44\" height=\"168\" rx=\"22\"/></g><path d=\"M81 -4 L119 -4 L116 64 A16 16 0 0 1 84 64 Z\" fill=\"#000\"/><circle cx=\"100\" cy=\"257\" r=\"8\" fill=\"#000\"/><rect x=\"95.0\" y=\"150\" width=\"10\" height=\"7\" rx=\"3.5\" fill=\"#000\"/><rect x=\"88.0\" y=\"166\" width=\"24\" height=\"7\" rx=\"3.5\" fill=\"#000\"/><rect x=\"84.0\" y=\"182\" width=\"32\" height=\"7\" rx=\"3.5\" fill=\"#000\"/><rect x=\"92.0\" y=\"198\" width=\"16\" height=\"7\" rx=\"3.5\" fill=\"#000\"/><rect x=\"86.0\" y=\"214\" width=\"28\" height=\"7\" rx=\"3.5\" fill=\"#000\"/><rect x=\"94.0\" y=\"230\" width=\"12\" height=\"7\" rx=\"3.5\" fill=\"#000\"/></mask></defs><g transform=\"rotate(38 100 150)\"><g mask=\"url(#__K__m)\"><rect x=\"-50\" y=\"-50\" width=\"300\" height=\"400\" fill=\"url(#__K__g)\"/><rect x=\"-50\" y=\"-50\" width=\"300\" height=\"400\" fill=\"url(#__K__sh)\"/><path d=\"M58 52 A44 44 0 0 1 76 30\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M86 128 V140\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".4\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M85 245 V262\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"4\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(170 46)\"><path d=\"M0 -15 C1.5 -4 4 -1.5 15 0 C4 1.5 1.5 4 0 15 C-1.5 4 -4 1.5 -15 0 C-4 -1.5 -1.5 -4 0 -15 Z\" fill=\"url(#__K__sp)\"/></g><g transform=\"translate(192 82)\"><path d=\"M0 -7 C.8 -2 2 -.8 7 0 C2 .8 .8 2 0 7 C-.8 2 -2 .8 -7 0 C-2 -.8 -.8 -2 0 -7 Z\" fill=\"url(#__K__sp2)\"/></g>";
+  const LOGO_MARK = (id = 'mxw') => LOGO_MARK_SRC.replaceAll('__K__', id + '-');
+  const LOGO_SVG = (id = 'mxl') => `<svg viewBox="-13.0 12.5 248.5 248.5" aria-hidden="true" overflow="visible">${LOGO_MARK(id)}</svg>`;
   (function bootSplash() {
     if (/(^|\.)open\.spotify\.com$/.test(location.hostname) || document.getElementById('mxdify-splash')) return;
     try { const st = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); if (st.startup && st.startup.splash === false) return; } catch {}
@@ -39,20 +41,24 @@ function main() {
 .s { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(60% 55% at 50% 45%, #171428 0%, #0b0a12 70%); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; transition: opacity .45s ease, transform .45s ease; }
 .s.out { opacity: 0; }
 .box { display: grid; justify-items: center; gap: 22px; }
-.tile { position: relative; width: 112px; height: 112px; animation: pop .55s cubic-bezier(.2,.9,.3,1.25) both; filter: drop-shadow(0 18px 40px rgba(56,182,255,.22)); }
+.tile { position: relative; width: 112px; height: 112px; animation: pop .55s cubic-bezier(.2,.9,.3,1.25) both; filter: drop-shadow(0 14px 34px rgba(56,182,255,.35)); }
 .tile svg { width: 100%; height: 100%; display: block; }
-.m, .glow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .85s cubic-bezier(.65,0,.35,1) .18s forwards; }
-.glow { animation: draw .85s cubic-bezier(.65,0,.35,1) .18s forwards, pulse 1.1s ease-in-out 1s infinite; }
-.ring { position: absolute; inset: 0; border-radius: 27px; box-shadow: 0 0 0 2px rgba(77,255,195,.55); opacity: 0; animation: ring 1s ease-out .95s; }
+.wr { transform-box: view-box; transform-origin: 50% 52%; animation: turn .75s cubic-bezier(.2,.9,.3,1.2) .12s both; }
+.disc { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 1.1s cubic-bezier(.3,.7,.2,1) .35s both; }
+.sp { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkle .7s cubic-bezier(.2,.9,.3,1.4) .7s both; }
+.sp2 { animation-delay: .82s; } .sp3 { animation-delay: .94s; }
+@keyframes turn { from { opacity: 0; transform: rotate(-38deg) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes spin { from { transform: rotate(-300deg); } to { transform: none; } }
+@keyframes twinkle { from { opacity: 0; transform: scale(0) rotate(-90deg); } to { opacity: 1; transform: none; } }
+.ring { display: none; position: absolute; inset: 0; border-radius: 27px; box-shadow: 0 0 0 2px rgba(143,180,255,.55); opacity: 0; animation: ring 1s ease-out .95s; }
 .word { color: #fff; font-weight: 800; font-size: 26px; letter-spacing: -.02em; display: flex; align-items: center; gap: 9px; opacity: 0; transform: translateY(6px); animation: rise .5s ease-out .62s forwards; }
 .word span { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: #9ff5d9; background: rgba(77,255,195,.12); padding: 3px 8px; border-radius: 99px; }
 .s.out .tile { transform: scale(1.06); transition: transform .45s ease; }
 @keyframes pop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
 @keyframes ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
 @keyframes rise { to { opacity: 1; transform: none; } }
-.still .m, .still .glow { stroke-dashoffset: 0; animation: none; }
+.still .wr, .still .disc, .still .sp { animation: none; }
 .still .tile, .still .word { animation: none; opacity: 1; transform: none; }
 .still .ring { display: none; }
 </style><div class="s${reduce ? ' still' : ''}" role="presentation"><div class="box"><div class="tile">${LOGO_SVG('mxs')}<div class="ring"></div></div><div class="word">Mxdify<span>beta</span></div></div></div>`;
@@ -188,7 +194,7 @@ function main() {
       ['lavalamp', 'Lava Lamp', 'lava', ['#0d0507', '#170a0d', '#2a1318', '#31161c', '#fff0ef', '#cba3a1', '#ff5a4e', '#1a0503']],
     ].map(([id, name, sc, c]) => T(id, name, c, { look: {
       effect: { type: 'none' },
-      background: { type: 'scene', scene: sc, dim: 0, blur: 0, saturate: 100, panelAlpha: 34, panelBlur: 6, sceneSpeed: 50, sceneQuality: 'balanced' },
+      background: { type: 'scene', scene: sc, dim: 0, blur: 0, saturate: 100, panelAlpha: 20, panelBlur: 2, sceneSpeed: 50, sceneQuality: 'balanced' },
       layout: { radius: 14, floatingBar: true } } })),
     // More scene themes (these used to be particle effects).
     ...[
@@ -207,7 +213,7 @@ function main() {
       ['stardust', 'Stardust', 'stardust', ['#0a0710', '#120d1b', '#1f182c', '#251c35', '#fff8ec', '#c9b9a6', '#ffd479', '#1a1205']],
     ].map(([id, name, sc, c]) => T(id, name, c, { look: {
       effect: { type: 'none' },
-      background: { type: 'scene', scene: sc, dim: 0, blur: 0, saturate: 100, panelAlpha: 34, panelBlur: 6, sceneSpeed: 50, sceneQuality: 'balanced' },
+      background: { type: 'scene', scene: sc, dim: 0, blur: 0, saturate: 100, panelAlpha: 20, panelBlur: 2, sceneSpeed: 50, sceneQuality: 'balanced' },
       layout: { radius: 14, floatingBar: true } } })),
   ];
   const COLOR_KEYS = [
@@ -332,7 +338,7 @@ html[data-prism-playing="true"] .Root__now-playing-bar [data-testid="cover-art-i
     customThemes: [],
     dynamic: 'off', // off | album-accent | album-full | rainbow
     headers: 'theme', // keep | theme | off
-    background: { type: 'none', imageUrl: '', blur: 60, dim: 55, saturate: 130, panelAlpha: 68, panelBlur: 20, scene: 'liquid', sceneSpeed: 50, sceneQuality: 'balanced', vizId: 'aurora' },
+    background: { type: 'none', imageUrl: '', blur: 60, dim: 55, saturate: 130, panelAlpha: 26, panelBlur: 10, scene: 'liquid', sceneSpeed: 50, sceneQuality: 'balanced', vizId: 'aurora' },
     layout: { radius: 10, gap: 8, coverRadius: 6, floatingBar: false, font: 'default', customFont: '', smooth: true },
     hide: { upgrade: true, install: true },
     customHide: [],
@@ -354,7 +360,7 @@ html[data-prism-playing="true"] .Root__now-playing-bar [data-testid="cover-art-i
     recolorGreen: true, // recolor leftover Spotify-green bits to the theme accent
     recolor: [], // user-picked elements to recolor
     lyrics: { source: 'ask', size: 46, offset: 0, style: '3d', button: true },
-    page: { wide: true, smooth: true }, // Mxdify's page: also cover Now Playing; eased wheel scrolling
+    page: { wide: false, smooth: true }, // Mxdify's page: also cover Now Playing; eased wheel scrolling
     viz: { id: 'sphere', sens: 100, button: true, mini: true }, // music visualizers
     startup: { splash: true }, // the logo animation while Spotify starts
     sceneMigrated: false,
@@ -398,6 +404,10 @@ html[data-prism-playing="true"] .Root__now-playing-bar [data-testid="cover-art-i
   }
   let S = load();
   // 0.3.1: seeing other people's shared looks is now opt-in (it asks GitHub about the profile you're viewing).
+  try { if (!localStorage.getItem('prism:clear033')) { localStorage.setItem('prism:clear033', '1'); const b = S.background;
+    if (b && b.type !== 'none' && b.panelAlpha > 14 && b.panelAlpha < 80) { b.panelAlpha = Math.max(12, Math.round(b.panelAlpha * 0.6)); if (b.type === 'scene') b.panelBlur = Math.min(b.panelBlur, 3); }
+    if (S.page) S.page.wide = false; setTimeout(() => save(), 0); } } catch {}
+  try { if (!localStorage.getItem('prism:glass032')) { localStorage.setItem('prism:glass032', '1'); const b = S.background; if (b && b.panelAlpha === 68 && b.panelBlur === 20) { b.panelAlpha = 40; b.panelBlur = 16; setTimeout(() => save(), 0); } } } catch {}
   try { if (!localStorage.getItem('prism:privacy031')) { localStorage.setItem('prism:privacy031', '1'); if (S.profile && S.profile.showOthers) { S.profile.showOthers = false; setTimeout(() => save(), 0); } } } catch {}
   // 0.2.9: visualizers went 3D. Anyone still on the old default gets the new 3D one, once.
   try { if (!localStorage.getItem('prism:viz3d')) { localStorage.setItem('prism:viz3d', '1'); if (S.viz.id === 'halo') { S.viz.id = 'sphere'; setTimeout(() => save(), 0); } } } catch {}
@@ -785,13 +795,17 @@ html[data-prism-playing="true"] .Root__now-playing-bar [data-testid="cover-art-i
     const accentScope = ['.encore-bright-accent-set', '.encore-dark-theme .encore-bright-accent-set', '.encore-light-theme .encore-bright-accent-set', '.encore-dark-theme .encore-base-set .encore-bright-accent-set'].join(',\n');
     const invScope = ['.encore-inverted-light-set', '.encore-dark-theme .encore-inverted-light-set', '.encore-dark-theme .encore-base-set .encore-inverted-light-set'].join(',\n');
     const panels = PANEL_SEL;
+    const cardA = Math.round(Math.min(100, B.panelAlpha * 0.55 + 12));
+    const elevVal = glass ? `color-mix(in srgb, var(--prism-elev) ${cardA}%, transparent)` : 'var(--prism-elev)';
+    const elevHi = glass ? `color-mix(in srgb, var(--prism-text) 8%, color-mix(in srgb, var(--prism-elev) ${Math.min(100, cardA + 10)}%, transparent))` : 'color-mix(in srgb, var(--prism-text) 7%, var(--prism-elev))';
+    const SOLID = ':is(#context-menu, [data-tippy-root], [role="menu"], [role="dialog"], [role="listbox"], [role="tooltip"])';
     let css = `/* Mxdify ${VERSION} — generated */
 ${scope} {
   --background-base: ${bgVal} !important;
   --background-highlight: ${hi} !important;
   --background-press: ${press} !important;
-  --background-elevated-base: var(--prism-elev) !important;
-  --background-elevated-highlight: color-mix(in srgb, var(--prism-text) 7%, var(--prism-elev)) !important;
+  --background-elevated-base: ${elevVal} !important;
+  --background-elevated-highlight: ${elevHi} !important;
   --background-elevated-press: color-mix(in srgb, var(--prism-frame) 45%, var(--prism-elev)) !important;
   --background-tinted-base: color-mix(in srgb, var(--prism-text) 8%, transparent) !important;
   --background-tinted-highlight: color-mix(in srgb, var(--prism-text) 13%, transparent) !important;
@@ -828,7 +842,8 @@ ${invScope} {
   --text-bright-accent: var(--prism-accent) !important; --essential-bright-accent: var(--prism-accent) !important;
   --text-positive: var(--prism-accent) !important; --essential-positive: var(--prism-accent) !important;
 }
-html { background: var(--prism-frame) !important; }
+${glass ? `${SOLID}, ${SOLID} * { --background-elevated-base: var(--prism-elev) !important; --background-elevated-highlight: color-mix(in srgb, var(--prism-text) 7%, var(--prism-elev)) !important; }
+` : ''}html { background: var(--prism-frame) !important; }
 body, #main, .Root, .Root__top-container { background: ${openFrame ? 'transparent' : 'var(--prism-frame)'} !important; }
 ${fxOnly ? `#main > div, .Root__globalNav, #global-nav-bar { background: transparent !important; }
 ${PANEL_SEL} { background-color: var(--prism-bg) !important; }` : ''}
@@ -871,14 +886,14 @@ input, textarea { caret-color: var(--prism-accent); }
     if (glass && B.panelBlur > 0)
       css += `${panels} { backdrop-filter: blur(${B.panelBlur}px) saturate(1.25); -webkit-backdrop-filter: blur(${B.panelBlur}px) saturate(1.25); }\n`;
     if (L.floatingBar)
-      css += `.Root__now-playing-bar, aside[data-testid="now-playing-bar"], footer[data-testid="now-playing-bar"]:not(.Root__now-playing-bar footer) { margin: 0 ${Math.max(L.gap, 6)}px ${Math.max(L.gap, 6)}px !important; border-radius: ${L.radius + 4}px !important; background: color-mix(in srgb, var(--prism-elev) ${glass ? 72 : 96}%, transparent) !important; backdrop-filter: blur(24px) saturate(1.3); box-shadow: 0 12px 36px rgba(0,0,0,.35), inset 0 0 0 1px color-mix(in srgb, var(--prism-text) 8%, transparent); overflow: hidden; }
+      css += `.Root__now-playing-bar, aside[data-testid="now-playing-bar"], footer[data-testid="now-playing-bar"]:not(.Root__now-playing-bar footer) { margin: 0 ${Math.max(L.gap, 6)}px ${Math.max(L.gap, 6)}px !important; border-radius: ${L.radius + 4}px !important; background: color-mix(in srgb, var(--prism-elev) ${glass ? Math.round(Math.min(92, B.panelAlpha * 0.5 + 34)) : 96}%, transparent) !important; backdrop-filter: blur(24px) saturate(1.3); box-shadow: 0 12px 36px rgba(0,0,0,.35), inset 0 0 0 1px color-mix(in srgb, var(--prism-text) 8%, transparent); overflow: hidden; }
 .Root__now-playing-bar footer, .Root__now-playing-bar > div, [data-testid="now-playing-bar"] > div { background: transparent !important; }\n`;
     else if (glass)
       css += `.Root__now-playing-bar, .Root__now-playing-bar footer, [data-testid="now-playing-bar"] { background: transparent !important; }\n`;
     css += `img[data-testid="cover-art-image"], .main-image-image, [data-testid="card-image"] img { border-radius: ${L.coverRadius}px !important; }\n`;
     const HEAD = '[data-prism-header], .main-entityHeader-backgroundColor, .main-actionBarBackground-background, [data-testid="action-bar-background"], .main-home-homeHeader';
     if (S.headers === 'off') css += `${HEAD} { background-color: transparent !important; background-image: none !important; }\n`;
-    if (S.headers === 'theme') css += `${HEAD} { background-color: transparent !important; background-image: linear-gradient(180deg, color-mix(in srgb, var(--prism-accent) ${glass ? 26 : 24}%, transparent) 0%, color-mix(in srgb, var(--prism-accent) 8%, transparent) 55%, transparent 100%) !important; }\n`;
+    if (S.headers === 'theme') css += `${HEAD} { background-color: transparent !important; background-image: linear-gradient(180deg, color-mix(in srgb, var(--prism-accent) ${glass ? Math.round(10 + B.panelAlpha * 0.18) : 24}%, transparent) 0%, color-mix(in srgb, var(--prism-accent) 8%, transparent) 55%, transparent 100%) !important; }\n`;
     // font
     let stack = FONTS[L.font] ? FONTS[L.font].stack : null;
     if (L.font === 'custom' && L.customFont.trim()) stack = `"${L.customFont.trim().replace(/"/g, '')}", system-ui, sans-serif`;
@@ -2639,7 +2654,7 @@ void main() {
   }
   const ICONS = {
     viz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 13v5M8 8v10M12 4v14M16 9v9M20 12v6"/></svg>',
-    logo: '<svg viewBox="0 0 24 24" fill="none"><path d="M3.84 16.3V10.06Q3.84 7.66 5.76 9.1L12 14.38L18.24 9.1Q20.16 7.66 20.16 10.06V16.3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    logo: '<svg viewBox="-13.0 12.5 248.5 248.5"><mask id="mxi-m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="400" height="400"><g transform="rotate(38 100 150)"><g fill="#fff"><circle cx="100" cy="70" r="52"/><path d="M60 98 C74 118 78 128 78 146 L122 146 C122 128 126 118 140 98 Z"/><rect x="78" y="110" width="44" height="168" rx="22"/></g><path d="M81 -4 L119 -4 L116 64 A16 16 0 0 1 84 64 Z" fill="#000"/><circle cx="100" cy="257" r="10" fill="#000"/><rect x="93.0" y="160" width="14" height="10" rx="5" fill="#000"/><rect x="85.0" y="184" width="30" height="10" rx="5" fill="#000"/><rect x="90.0" y="208" width="20" height="10" rx="5" fill="#000"/></g></mask><rect x="-50" y="-50" width="400" height="400" fill="currentColor" mask="url(#mxi-m)"/><path transform="translate(170 46)" d="M0 -17 C1.5 -4 4 -1.5 17 0 C4 1.5 1.5 4 0 17 C-1.5 4 -4 1.5 -17 0 C-4 -1.5 -1.5 -4 0 -17 Z" fill="currentColor"/></svg>',
     themes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h2a3 3 0 0 0 3-3"/></svg>',
     colors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>',
     background: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>',
@@ -2765,7 +2780,7 @@ main { flex: 1; overflow: auto; padding: 34px 44px 60px; scroll-behavior: smooth
 .panel.pagemode .phead { margin-bottom: 26px; }
 .panel.pagemode .lead { font-size: 15px; line-height: 1.55; }
 .panel.pagemode h3 { margin: 36px 0 14px; }
-.panel.pagemode .card, .panel.pagemode .qa { border-color: transparent; background: color-mix(in srgb, var(--p-text) 5.5%, transparent); }
+.panel.pagemode .card, .panel.pagemode .qa { border-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-text) 7%, transparent); background: color-mix(in srgb, var(--p-bg) 38%, transparent); }
 .panel.pagemode .qa:hover { background: color-mix(in srgb, var(--p-text) 9%, transparent); border-color: transparent; transform: translateY(-2px); }
 .panel.pagemode button { transition-property: background, color, border-color, transform, box-shadow, opacity; }
 .panel.pagemode button:active { transform: scale(.97); }
@@ -2785,12 +2800,12 @@ main { flex: 1; overflow: auto; padding: 34px 44px 60px; scroll-behavior: smooth
 /* the header lines up with the content, and fades into the page instead of ending in a hard band */
 .panel.pagemode .ptop { align-items: center; }
 .panel.pagemode .ptop > * { width: 100%; max-width: 1100px; }
-.panel.pagemode .ptop.scrolled { background: color-mix(in srgb, var(--p-bg) 94%, transparent); backdrop-filter: none; box-shadow: none; }
-.panel.pagemode .ptop.scrolled::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--p-bg) 94%, transparent), transparent); }
+.panel.pagemode .ptop.scrolled { background: color-mix(in srgb, var(--p-bg) 40%, transparent); backdrop-filter: blur(24px); box-shadow: none; }
+.panel.pagemode .ptop.scrolled::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--p-bg) 30%, transparent), transparent); }
 /* denser glass: the scene still glows through, but Spotify's own colours no longer bleed into the page */
-.panel.pagemode.glass { background: linear-gradient(180deg, color-mix(in srgb, var(--p-accent) 16%, transparent) 0, transparent 360px), color-mix(in srgb, var(--p-bg) 86%, transparent); backdrop-filter: blur(48px) saturate(1.15); }
+.panel.pagemode.glass { background: linear-gradient(180deg, color-mix(in srgb, var(--p-accent) 12%, transparent) 0, transparent 320px), color-mix(in srgb, var(--p-bg) 52%, transparent); backdrop-filter: blur(30px) saturate(1.2) brightness(.82); }
 /* one tile style everywhere */
-.panel.pagemode .step, .panel.pagemode .dstat { border: 0; box-shadow: none; background: color-mix(in srgb, var(--p-text) 5.5%, transparent); border-radius: 18px; padding: 18px; }
+.panel.pagemode .step, .panel.pagemode .dstat { border: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-text) 7%, transparent); background: color-mix(in srgb, var(--p-bg) 38%, transparent); border-radius: 18px; padding: 18px; }
 .panel.pagemode .steps { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .panel.pagemode .step p { font-size: 13.5px; line-height: 1.5; }
 .panel.pagemode .row { padding-top: 16px; padding-bottom: 16px; }
@@ -2801,9 +2816,10 @@ main { flex: 1; overflow: auto; padding: 34px 44px 60px; scroll-behavior: smooth
 .pt-brand { display: flex; align-items: center; gap: 11px; flex: none; }
 .pt-brand .mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #ff3db8, #7c4dff 55%, #3424c4); box-shadow: 0 6px 20px rgba(124,77,255,.4), inset 0 0 0 1px rgba(255,255,255,.2); }
 .pt-brand .mark .ic { width: 21px; height: 21px; }
-.brand .mark.full, .pt-brand .mark.full { background: none; box-shadow: 0 6px 18px rgba(56,182,255,.22); padding: 0; overflow: hidden; }
+.brand .mark.full, .pt-brand .mark.full { background: none; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; filter: drop-shadow(0 4px 12px rgba(56,182,255,.28)); }
 .mark.full svg { width: 100%; height: 100%; display: block; }
-.mark.full .m, .mark.full .glow { stroke-dasharray: none; }
+.mark.full svg { width: 100%; height: 100%; display: block; }
+.mark.full .wr, .mark.full .disc, .mark.full .sp { animation: none; }
 .pt-brand b { display: block; font-size: 24px; font-weight: 900; letter-spacing: -.035em; line-height: 1; }
 .pt-brand small { display: block; font-size: 11px; color: var(--p-sub); font-weight: 600; margin-top: 3px; }
 .pt-tabs { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin-top: 2px; }
@@ -3719,6 +3735,7 @@ textarea.code { min-height: 320px; tab-size: 2; }
     inp.addEventListener('input', () => { fill(); out.textContent = inp.value + unit; setPath(path, Number(inp.value)); });
     return h('div', { class: 'range' }, inp, out);
   }
+  const GLASS = [['clear', 'Clear', 8, 0], ['glass', 'Glass', 20, 4], ['frosted', 'Frosted', 40, 18], ['solid', 'Solid', 82, 28]];
   function seg(options, get, set) {
     const wrap = h('div', { class: 'seg' });
     const draw = () => wrap.replaceChildren(...options.map(([v, l]) => h('button', { class: get() === v ? 'on' : '', onClick: () => { set(v); draw(); } }, l)));
@@ -3993,6 +4010,7 @@ textarea.code { min-height: 320px; tab-size: 2; }
           row('Saturation', null, range('background.saturate', 0, 250, 5, '%'))),
         h('h3', null, 'Glass panels'),
         card(
+          row('Transparency', 'How much of the backdrop shows through Spotify. Fine-tune it below.', seg(GLASS.map(([k, n]) => [k, n]), () => (GLASS.find(([, , a, b]) => a === B.panelAlpha && b === B.panelBlur) || [''])[0], (k) => { const g = GLASS.find(([id]) => id === k); setPath('background.panelAlpha', g[2]); setPath('background.panelBlur', g[3]); renderTab(); })),
           row('Panel opacity', 'Lower shows more of the backdrop.', range('background.panelAlpha', 0, 100, 1, '%')),
           row('Panel blur', 'Frost behind the panels (0 for clear glass).', range('background.panelBlur', 0, 60, 1, 'px'))),
       ],
@@ -7087,7 +7105,7 @@ update(Mxdify.player.playing());
         scene: pick(bg.scene, Object.keys(SCENES), 'liquid'), sceneSpeed: num(bg.sceneSpeed, 0, 100, 50), sceneQuality: pick(bg.sceneQuality, Object.keys(SCENE_QUALITY), 'balanced'),
         imageUrl: typeof bg.imageUrl === 'string' && /^https:\/\//.test(bg.imageUrl) ? bg.imageUrl.slice(0, 500) : '',
         blur: num(bg.blur, 0, 140, 60), dim: num(bg.dim, 0, 90, 55), saturate: num(bg.saturate, 0, 250, 130),
-        panelAlpha: num(bg.panelAlpha, 0, 100, 68), panelBlur: num(bg.panelBlur, 0, 60, 20),
+        panelAlpha: num(bg.panelAlpha, 0, 100, 40), panelBlur: num(bg.panelBlur, 0, 60, 16),
       },
       layout: {
         radius: num(ly.radius, 0, 32, 10), coverRadius: num(ly.coverRadius, 0, 40, 6), floatingBar: !!ly.floatingBar,
