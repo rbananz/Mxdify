@@ -30,7 +30,7 @@ import (
 	"time"
 )
 
-const version = "0.3.1"
+const version = "0.3.2"
 
 //go:embed assets/mxdify.js
 var runtimeJS []byte
