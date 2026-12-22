@@ -4,7 +4,7 @@
  * MIT License.
  */
 (() => {
-const BUILT_VERSION = '0.3.1'; // beta: Mxdify stays below 1.0 until it's finished
+const BUILT_VERSION = '0.3.2'; // beta: Mxdify stays below 1.0 until it's finished
 function main() {
   'use strict';
   if (window.__PRISM_LOADED__) return;
@@ -2769,20 +2769,33 @@ main { flex: 1; overflow: auto; padding: 34px 44px 60px; scroll-behavior: smooth
 .panel.pagemode .qa:hover { background: color-mix(in srgb, var(--p-text) 9%, transparent); border-color: transparent; transform: translateY(-2px); }
 .panel.pagemode button { transition-property: background, color, border-color, transform, box-shadow, opacity; }
 .panel.pagemode button:active { transform: scale(.97); }
-.pt-tabs.slid, .pt-sub.slid { position: relative; }
-.pt-tabs .ind, .pt-sub .ind { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 99px; }
-.pt-tabs .ind { background: var(--p-text); }
-.pt-sub .ind { background: color-mix(in srgb, var(--p-text) 10%, transparent); }
-.pt-tabs .ind.go, .pt-sub .ind.go { transition: transform .42s cubic-bezier(.16,1,.3,1), width .42s cubic-bezier(.16,1,.3,1); }
-.pt-tabs.slid button, .pt-sub.slid button { position: relative; z-index: 1; }
-.pt-tabs.slid button.on { background: transparent; }
-.pt-tabs.moving button.on { color: var(--p-text); }
-.pt-tabs button { transition: background .2s, color .3s; }
-.pt-sub { border-bottom: 0; gap: 6px; padding: 2px 4px; }
-.pt-sub button { height: 36px; border-radius: 99px; border-bottom: 0; margin-bottom: 0; padding: 0 14px; }
-.pt-sub button:hover { background: color-mix(in srgb, var(--p-text) 6%, transparent); }
-.pt-sub.slid button:hover { background: transparent; }
-.pt-sub button.on { border-bottom-color: transparent; }
+.panel.pagemode .pt-tabs.slid, .panel.pagemode .pt-sub.slid { position: relative; }
+.panel.pagemode .pt-tabs .ind, .panel.pagemode .pt-sub .ind { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 99px; }
+.panel.pagemode .pt-tabs .ind { background: var(--p-text); }
+.panel.pagemode .pt-sub .ind { background: color-mix(in srgb, var(--p-text) 11%, transparent); }
+.panel.pagemode .pt-tabs .ind.go, .panel.pagemode .pt-sub .ind.go { transition: transform .42s cubic-bezier(.16,1,.3,1), width .42s cubic-bezier(.16,1,.3,1); }
+.panel.pagemode .pt-tabs.slid button, .panel.pagemode .pt-sub.slid button { position: relative; z-index: 1; }
+.panel.pagemode .pt-tabs.slid button.on { background: transparent; }
+.panel.pagemode .pt-tabs button { transition: background .2s, color .3s; }
+.panel.pagemode .pt-sub { border-bottom: 0; gap: 6px; margin: 0; padding: 2px 0; }
+.panel.pagemode .pt-sub button { height: 36px; border-radius: 99px; border: 0; margin: 0; padding: 0 14px; }
+.panel.pagemode .pt-sub button:hover { background: color-mix(in srgb, var(--p-text) 6%, transparent); }
+.panel.pagemode .pt-sub.slid button:hover { background: transparent; color: var(--p-text); }
+.panel.pagemode .pt-sub button.on { border: 0; }
+/* the header lines up with the content, and fades into the page instead of ending in a hard band */
+.panel.pagemode .ptop { align-items: center; }
+.panel.pagemode .ptop > * { width: 100%; max-width: 1100px; }
+.panel.pagemode .ptop.scrolled { background: color-mix(in srgb, var(--p-bg) 94%, transparent); backdrop-filter: none; box-shadow: none; }
+.panel.pagemode .ptop.scrolled::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--p-bg) 94%, transparent), transparent); }
+/* denser glass: the scene still glows through, but Spotify's own colours no longer bleed into the page */
+.panel.pagemode.glass { background: linear-gradient(180deg, color-mix(in srgb, var(--p-accent) 16%, transparent) 0, transparent 360px), color-mix(in srgb, var(--p-bg) 86%, transparent); backdrop-filter: blur(48px) saturate(1.15); }
+/* one tile style everywhere */
+.panel.pagemode .step, .panel.pagemode .dstat { border: 0; box-shadow: none; background: color-mix(in srgb, var(--p-text) 5.5%, transparent); border-radius: 18px; padding: 18px; }
+.panel.pagemode .steps { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.panel.pagemode .step p { font-size: 13.5px; line-height: 1.5; }
+.panel.pagemode .row { padding-top: 16px; padding-bottom: 16px; }
+.phead > .hsw { flex: none; }
+.hsw { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 99px; background: color-mix(in srgb, var(--p-text) 6%, transparent); font-weight: 600; font-size: 14px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .panel.pagemode, .panel.pagemode .page, .pt-tabs .ind, .pt-sub .ind { transition: none !important; animation: none !important; } }
 .pt-row { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .pt-brand { display: flex; align-items: center; gap: 11px; flex: none; }
@@ -5792,7 +5805,7 @@ html[data-prism-playing="true"] .mx-pvinyl.mx-pvinyl { animation-play-state: run
     const step = (n, title, body) => h('div', { class: 'step' }, h('span', { class: 'num' }, String(n)), h('div', null, h('b', null, title), body));
     paint();
     return [
-      pageHead('Discord status', 'Show the song you\'re playing on your Discord profile, with album art, a progress bar and your own text.', sw(() => S.discord.on, (v) => setD('on', v))),
+      pageHead('Discord status', 'Show the song you\'re playing on your Discord profile, with album art, a progress bar and your own text.', h('div', { class: 'hsw' }, h('span', null, 'Show on Discord'), sw(() => S.discord.on, (v) => setD('on', v)))),
       h('div', { class: 'dgrid' }, prevWrap, statusEl),
       h('h3', null, 'Set up (once)'),
       h('div', { class: 'steps' },
